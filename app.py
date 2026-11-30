@@ -1,6 +1,7 @@
 """Streamlit web application for real-time SAR oil-spill segmentation."""
 
 import io
+import os
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -19,9 +20,43 @@ TEST_IMAGES_DIR = Path("data/test/images")
 TEST_MASKS_DIR = Path("data/test/masks")
 
 
+def _get_weight_url() -> str:
+    """Read MODEL_WEIGHT_URL from Streamlit secrets or environment variables."""
+    try:
+        if "MODEL_WEIGHT_URL" in st.secrets:
+            return str(st.secrets["MODEL_WEIGHT_URL"]).strip()
+    except Exception:
+        pass
+    return os.environ.get("MODEL_WEIGHT_URL", "").strip()
+
+
+def _ensure_checkpoint_exists() -> None:
+    """Download checkpoint if missing locally and a valid URL is configured."""
+    if CHECKPOINT_PATH.exists():
+        return
+
+    weight_url = _get_weight_url()
+    if not weight_url:
+        return
+
+    import urllib.request
+
+    CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = CHECKPOINT_PATH.with_suffix(".pth.part")
+    try:
+        with st.spinner("Downloading model weights from Hugging Face..."):
+            urllib.request.urlretrieve(weight_url, tmp_path)
+            tmp_path.replace(CHECKPOINT_PATH)
+    except Exception as exc:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise RuntimeError(f"Failed to download checkpoint from MODEL_WEIGHT_URL: {exc}") from exc
+
+
 @st.cache_resource
 def get_model_and_device() -> Tuple[torch.nn.Module, dict, torch.device]:
     """Load trained segmentation checkpoint once per session."""
+    _ensure_checkpoint_exists()
     if not CHECKPOINT_PATH.exists():
         raise FileNotFoundError(
             f"Checkpoint not found at '{CHECKPOINT_PATH}'. Run 'python -m src.train' first."
@@ -81,7 +116,7 @@ def main() -> None:
 
     try:
         model, ckpt, device = get_model_and_device()
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, RuntimeError) as exc:
         st.error(str(exc))
         st.stop()
 
