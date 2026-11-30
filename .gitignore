@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Dataset (local raw/split imagery)
+data/
+
+# Large model checkpoints (>100MB)
+*.pth
+*.pt
+*.ckpt
+
+# Python caches & model hub cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

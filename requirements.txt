@@ -1,0 +1,14 @@
+# Install CUDA-enabled PyTorch first on Windows/Linux:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+
+torch>=2.5.0
+torchvision>=0.20.0
+segmentation-models-pytorch>=0.4.0
+albumentations>=1.4.0
+opencv-python-headless>=4.9.0
+pillow>=10.0.0
+numpy>=1.26.0
+matplotlib>=3.8.0
+scikit-learn>=1.4.0
+tqdm>=4.66.0
+streamlit>=1.35.0
