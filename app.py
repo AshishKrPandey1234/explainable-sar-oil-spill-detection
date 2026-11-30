@@ -16,8 +16,8 @@ from src.evaluate import create_red_overlay, predict_single_image
 from src.model import load_checkpoint
 
 CHECKPOINT_PATH = Path("models/best_model.pth")
-TEST_IMAGES_DIR = Path("data/test/images")
-TEST_MASKS_DIR = Path("data/test/masks")
+SAMPLE_IMAGES_DIR = Path("samples") if Path("samples").is_dir() else Path("data/test/images")
+SAMPLE_MASKS_DIR = Path("samples/masks") if Path("samples/masks").is_dir() else Path("data/test/masks")
 
 
 def _get_weight_url() -> str:
@@ -94,9 +94,9 @@ def render_heatmap_rgb(probs: np.ndarray) -> np.ndarray:
 
 def list_sample_images(limit_per_sensor: int = 12) -> list[str]:
     """Return balanced test filenames from PALSAR and Sentinel-1 for quick testing."""
-    if not TEST_IMAGES_DIR.is_dir():
+    if not SAMPLE_IMAGES_DIR.is_dir():
         return []
-    files = sorted(f.name for f in TEST_IMAGES_DIR.iterdir() if f.is_file())
+    files = sorted(f.name for f in SAMPLE_IMAGES_DIR.iterdir() if f.is_file())
     palsar = [f for f in files if f.startswith("palsar_")][:limit_per_sensor]
     sentinel = [f for f in files if f.startswith("sentinel_")][:limit_per_sensor]
     return palsar + sentinel
@@ -157,7 +157,7 @@ def main() -> None:
             if sample_names:
                 selected_sample = st.selectbox("Held-out test sample", sample_names)
             else:
-                st.warning("No test samples found in data/test/images.")
+                st.warning(f"No test samples found in {SAMPLE_IMAGES_DIR}.")
         else:
             uploaded_file = st.file_uploader(
                 "Upload a satellite/SAR image",
@@ -179,9 +179,9 @@ def main() -> None:
 
     if input_mode == "Quick-Try Test Sample" and selected_sample is not None:
         image_label = selected_sample
-        with Image.open(TEST_IMAGES_DIR / selected_sample) as im:
+        with Image.open(SAMPLE_IMAGES_DIR / selected_sample) as im:
             image_rgb = np.array(im.convert("RGB"), dtype=np.uint8)
-        gt_path = TEST_MASKS_DIR / selected_sample
+        gt_path = SAMPLE_MASKS_DIR / selected_sample
         if gt_path.exists():
             with Image.open(gt_path) as mk:
                 gt_mask = (np.array(mk.convert("L"), dtype=np.uint8) > 127).astype(np.uint8)
