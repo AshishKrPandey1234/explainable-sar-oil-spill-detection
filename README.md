@@ -54,7 +54,7 @@ Production-grade semantic segmentation pipeline for detecting marine oil spills 
 
 ## Setup & Installation
 
-1. Create and activate a virtual environment (Python 3.11):
+1. Create & activate a virtual environment (Python 3.11):
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
